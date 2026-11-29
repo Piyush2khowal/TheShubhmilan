@@ -14,7 +14,7 @@
 import { topUpSubcategory, TARGET_PER_SUBCATEGORY } from "./design-generator";
 import { generateDesignSvg } from "@/lib/design-svg";
 
-// Templates  
+// Templates
 
 import digitalImg from "@/assets/Templates/cat-digital.jpg";
 import stationeryImg from "@/assets/Templates/cat-stationery.jpg";
@@ -22,7 +22,6 @@ import videoImg from "@/assets/Templates/cat-video.jpg";
 import physicalImg from "@/assets/Templates/cat-physical.jpg";
 import cardGreenImg from "@/assets/Templates/card-green.jpg";
 import heroImg from "@/assets/Templates/hero-invitation.jpg";
-
 
 /* ------------------------------------------------------------------ */
 /* SAVE THE DATE IMAGES (STD1 – STD10)                                */
@@ -92,11 +91,16 @@ import std10_2 from "@/assets/digital_invitations/save_the_date/STD10/STD10_1.pn
 import std10_3 from "@/assets/digital_invitations/save_the_date/STD10/STD10_2.png";
 import std10_4 from "@/assets/digital_invitations/save_the_date/STD10/STD10_3.jpg";
 
+// STD 11
+import std11_1 from "@/assets/digital_invitations/save_the_date/STD11/STD11.png";
+import std11_2 from "@/assets/digital_invitations/save_the_date/STD11/STD11_1.png";
+import std11_3 from "@/assets/digital_invitations/save_the_date/STD11/STD11_2.png";
+import std11_4 from "@/assets/digital_invitations/save_the_date/STD11/STD11_3.jpg";
+
 /* ------------------------------------------------------------------ */
 /* VIDEO INVITATIONS ASSETS                                           */
 /* VI_1 to VI_10 connected. VI_11 and VI_12 empty until files arrive. */
 /* ------------------------------------------------------------------ */
-
 
 // VI_1
 import vi1Video from "@/assets/video_invitation/VI_1.mp4";
@@ -131,7 +135,6 @@ import vi10Video from "@/assets/video_invitation/VI_10.mp4";
 // VI_12 — EMPTY (add import when client provides VI_12.mp4)
 
 // Digital invites and Stationary images
-
 
 //physical cards images
 import card01 from "@/assets/physical_cards/1_image.png";
@@ -260,7 +263,8 @@ export const categories: CategoryDef[] = [
     id: "video",
     name: "Video Invitations",
     href: "/#video",
-    blurb: "Animated invitation films for save the date, wedding and ring ceremony.",
+    blurb:
+      "Animated invitation films for save the date, wedding and ring ceremony.",
     image: videoImg,
     count: "Square 1:1 previews",
   },
@@ -268,7 +272,8 @@ export const categories: CategoryDef[] = [
     id: "cards",
     name: "Physical Cards",
     href: "/physical-cards",
-    blurb: "Printed invitation cards — boxes, laser-cut covers, foil press and scrolls.",
+    blurb:
+      "Printed invitation cards — boxes, laser-cut covers, foil press and scrolls.",
     image: physicalImg,
     count: "25 designs",
   },
@@ -278,7 +283,12 @@ export const categories: CategoryDef[] = [
 export const digitalGroups: { group: string; subcategories: string[] }[] = [
   {
     group: "Wedding Invitation PDF",
-    subcategories: ["Save the Date", "Roka Ceremony", "Engagement", "Wedding Invite"],
+    subcategories: [
+      "Save the Date",
+      "Roka Ceremony",
+      "Engagement",
+      "Wedding Invite",
+    ],
   },
   {
     group: "Video Invite",
@@ -299,7 +309,12 @@ export const digitalGroups: { group: string; subcategories: string[] }[] = [
   },
   {
     group: "Kids Celebration",
-    subcategories: ["Baby Announcement", "Baby Birthday", "Baby Shower", "Naming Ceremony"],
+    subcategories: [
+      "Baby Announcement",
+      "Baby Birthday",
+      "Baby Shower",
+      "Naming Ceremony",
+    ],
   },
   { group: "Digital Stationery", subcategories: ["Wardrobe Planner"] },
 ];
@@ -319,7 +334,9 @@ export const stationerySubcategories = [
 ];
 
 /** Digital Invite groups, excluding "Video Invite" (handled by `videoInvitations`). */
-export const digitalCatalogueGroups = digitalGroups.filter((g) => g.group !== "Video Invite");
+export const digitalCatalogueGroups = digitalGroups.filter(
+  (g) => g.group !== "Video Invite",
+);
 
 /* ------------------------------------------------------------------ */
 /* 1. DIGITAL INVITATIONS (PDF / pooja / kids / digital stationery)    */
@@ -607,6 +624,34 @@ export const digitalInvitations: BaseProduct[] = [
       { label: "Turnaround", value: "2–3 working days" },
     ],
   },
+
+  // STD11
+  {
+    id: "dig-save-the-date-11",
+    category: "digital",
+    group: "Wedding Invitation PDF",
+    subcategory: "Save the Date",
+    collection: "Rangoli Dawn",
+    title: "Save The Date Invitation PDF — Design 10",
+    price: "From ₹1,299",
+    priceValue: 1299,
+    image: std10_1,
+    images: [std11_1, std11_2, std11_3, std11_4],
+    description:
+      "Intricate mandalas and geometric rangoli corners announcing the big day in timeless style.",
+    details: [
+      "1 designed page, print + share ready PDF",
+      "Custom names, date and hashtag",
+      "Matching WhatsApp status crop",
+      "2 revision rounds included",
+    ],
+    specs: [
+      { label: "Format", value: "PDF + JPG" },
+      { label: "Pages", value: "1" },
+      { label: "Turnaround", value: "2–3 working days" },
+    ],
+  },
+
   {
     id: "dig-roka",
     category: "digital",
@@ -620,7 +665,11 @@ export const digitalInvitations: BaseProduct[] = [
     images: [stationeryImg, digitalImg, heroImg, cardGreenImg, physicalImg],
     description:
       "A warm ivory and brown roka invitation with space for both families and the ceremony timing.",
-    details: ["1–2 designed pages", "Both family names", "Venue and timing panel"],
+    details: [
+      "1–2 designed pages",
+      "Both family names",
+      "Venue and timing panel",
+    ],
   },
   {
     id: "dig-engagement",
@@ -635,7 +684,11 @@ export const digitalInvitations: BaseProduct[] = [
     images: [physicalImg, digitalImg, heroImg, cardGreenImg, stationeryImg],
     description:
       "Maroon florals on ivory with a ring-ceremony header and elegant serif typography.",
-    details: ["1–2 designed pages", "Ring ceremony motif", "Dress code panel optional"],
+    details: [
+      "1–2 designed pages",
+      "Ring ceremony motif",
+      "Dress code panel optional",
+    ],
   },
   {
     id: "dig-wedding-suite",
@@ -673,8 +726,13 @@ export const digitalInvitations: BaseProduct[] = [
     priceValue: 899,
     image: digitalImg,
     images: [digitalImg, cardGreenImg, heroImg, stationeryImg, physicalImg],
-    description: "A serene ivory invitation for Ganesh Pooja with a hand-drawn temple arch.",
-    details: ["1 designed page", "Pooja timing and venue", "Same-day express option"],
+    description:
+      "A serene ivory invitation for Ganesh Pooja with a hand-drawn temple arch.",
+    details: [
+      "1 designed page",
+      "Pooja timing and venue",
+      "Same-day express option",
+    ],
   },
   {
     id: "dig-mata-ki-chowki",
@@ -687,8 +745,13 @@ export const digitalInvitations: BaseProduct[] = [
     priceValue: 899,
     image: cardGreenImg,
     images: [cardGreenImg, digitalImg, heroImg, stationeryImg, physicalImg],
-    description: "Maroon and ivory chowki invitation with a soft gold border and diya motifs.",
-    details: ["1 designed page", "Bhajan timing panel", "WhatsApp-optimised file size"],
+    description:
+      "Maroon and ivory chowki invitation with a soft gold border and diya motifs.",
+    details: [
+      "1 designed page",
+      "Bhajan timing panel",
+      "WhatsApp-optimised file size",
+    ],
   },
   {
     id: "dig-grah-pravesh",
@@ -701,7 +764,8 @@ export const digitalInvitations: BaseProduct[] = [
     priceValue: 899,
     image: physicalImg,
     images: [physicalImg, digitalImg, heroImg, cardGreenImg, stationeryImg],
-    description: "House-warming invitation with a doorway arch illustration and family name plate.",
+    description:
+      "House-warming invitation with a doorway arch illustration and family name plate.",
     details: ["1 designed page", "Address and directions", "Optional map link"],
   },
   {
@@ -717,7 +781,11 @@ export const digitalInvitations: BaseProduct[] = [
     images: [stationeryImg, digitalImg, heroImg, cardGreenImg, physicalImg],
     description:
       "A calm, uncluttered satsang invitation in ivory with maroon devanagari typesetting.",
-    details: ["1 designed page", "Hindi or English typesetting", "Timing and venue panel"],
+    details: [
+      "1 designed page",
+      "Hindi or English typesetting",
+      "Timing and venue panel",
+    ],
   },
   {
     id: "dig-naming-ceremony-pooja",
@@ -745,8 +813,13 @@ export const digitalInvitations: BaseProduct[] = [
     priceValue: 899,
     image: digitalImg,
     images: [digitalImg, heroImg, cardGreenImg, stationeryImg, physicalImg],
-    description: "A traditional invitation layout for Michachmi Dukhdum in ivory and brown.",
-    details: ["1 designed page", "Traditional layout", "Language of your choice"],
+    description:
+      "A traditional invitation layout for Michachmi Dukhdum in ivory and brown.",
+    details: [
+      "1 designed page",
+      "Traditional layout",
+      "Language of your choice",
+    ],
   },
   {
     id: "dig-satyanarayana-katha",
@@ -759,8 +832,13 @@ export const digitalInvitations: BaseProduct[] = [
     priceValue: 899,
     image: cardGreenImg,
     images: [cardGreenImg, digitalImg, heroImg, stationeryImg, physicalImg],
-    description: "Katha invitation with kalash motifs, maroon headings and ivory ground.",
-    details: ["1 designed page", "Kalash motif border", "Timing and prasad note"],
+    description:
+      "Katha invitation with kalash motifs, maroon headings and ivory ground.",
+    details: [
+      "1 designed page",
+      "Kalash motif border",
+      "Timing and prasad note",
+    ],
   },
   {
     id: "dig-sunder-kand",
@@ -773,8 +851,13 @@ export const digitalInvitations: BaseProduct[] = [
     priceValue: 899,
     image: physicalImg,
     images: [physicalImg, digitalImg, heroImg, cardGreenImg, stationeryImg],
-    description: "Sunder Kand Path invitation with a restrained arch frame and devanagari heading.",
-    details: ["1 designed page", "Devanagari heading", "Venue and timing panel"],
+    description:
+      "Sunder Kand Path invitation with a restrained arch frame and devanagari heading.",
+    details: [
+      "1 designed page",
+      "Devanagari heading",
+      "Venue and timing panel",
+    ],
   },
   {
     id: "dig-baby-announcement",
@@ -787,8 +870,13 @@ export const digitalInvitations: BaseProduct[] = [
     priceValue: 799,
     image: stationeryImg,
     images: [stationeryImg, digitalImg, heroImg, cardGreenImg, physicalImg],
-    description: "A soft ivory announcement card with room for the baby's name, date and weight.",
-    details: ["1 designed page", "Photo frame option", "Square and story crops"],
+    description:
+      "A soft ivory announcement card with room for the baby's name, date and weight.",
+    details: [
+      "1 designed page",
+      "Photo frame option",
+      "Square and story crops",
+    ],
   },
   {
     id: "dig-baby-birthday",
@@ -816,8 +904,13 @@ export const digitalInvitations: BaseProduct[] = [
     priceValue: 899,
     image: heroImg,
     images: [heroImg, digitalImg, cardGreenImg, stationeryImg, physicalImg],
-    description: "Baby shower / godh bharai invitation with a floral arch and ivory backdrop.",
-    details: ["1 designed page", "Godh bharai wording option", "Games / gifting note"],
+    description:
+      "Baby shower / godh bharai invitation with a floral arch and ivory backdrop.",
+    details: [
+      "1 designed page",
+      "Godh bharai wording option",
+      "Games / gifting note",
+    ],
   },
   {
     id: "dig-kids-naming",
@@ -830,8 +923,13 @@ export const digitalInvitations: BaseProduct[] = [
     priceValue: 899,
     image: physicalImg,
     images: [physicalImg, digitalImg, heroImg, cardGreenImg, stationeryImg],
-    description: "Naming ceremony card for the family celebration, with a name-reveal panel.",
-    details: ["1 designed page", "Name reveal panel", "Matching thank-you note option"],
+    description:
+      "Naming ceremony card for the family celebration, with a name-reveal panel.",
+    details: [
+      "1 designed page",
+      "Name reveal panel",
+      "Matching thank-you note option",
+    ],
   },
   {
     id: "dig-wardrobe-planner",
@@ -871,7 +969,11 @@ export const stationery: BaseProduct[] = [
     images: [stationeryImg, heroImg, physicalImg, cardGreenImg, digitalImg],
     description:
       "A sculpted arch-shaped signage design for entryways, in acrylic, mirror or board.",
-    details: ["24×36 in standard", "Acrylic, mirror or MDF", "Print-ready artwork supplied"],
+    details: [
+      "24×36 in standard",
+      "Acrylic, mirror or MDF",
+      "Print-ready artwork supplied",
+    ],
   },
   {
     id: "sta-welcome-note",
@@ -883,7 +985,8 @@ export const stationery: BaseProduct[] = [
     priceValue: 85,
     image: heroImg,
     images: [heroImg, stationeryImg, physicalImg, cardGreenImg, digitalImg],
-    description: "A room-drop welcome note on textured ivory stock with maroon foiled heading.",
+    description:
+      "A room-drop welcome note on textured ivory stock with maroon foiled heading.",
     details: ["Min. order 50 pcs", "Textured ivory stock", "Optional envelope"],
   },
   {
@@ -896,7 +999,8 @@ export const stationery: BaseProduct[] = [
     priceValue: 35,
     image: physicalImg,
     images: [physicalImg, stationeryImg, heroImg, cardGreenImg, digitalImg],
-    description: "Shagun envelopes with a fine botanical border and space for the family name.",
+    description:
+      "Shagun envelopes with a fine botanical border and space for the family name.",
     details: ["Min. order 100 pcs", "Foil or flat print", "Standard note size"],
   },
   {
@@ -909,8 +1013,13 @@ export const stationery: BaseProduct[] = [
     priceValue: 95,
     image: stationeryImg,
     images: [stationeryImg, heroImg, physicalImg, cardGreenImg, digitalImg],
-    description: "Folded thank-you notes with matching lined envelopes and a wax seal option.",
-    details: ["Matching envelope liner", "Wax seal with monogram", "Min. order 50 pcs"],
+    description:
+      "Folded thank-you notes with matching lined envelopes and a wax seal option.",
+    details: [
+      "Matching envelope liner",
+      "Wax seal with monogram",
+      "Min. order 50 pcs",
+    ],
   },
   {
     id: "sta-menu-card",
@@ -922,8 +1031,13 @@ export const stationery: BaseProduct[] = [
     priceValue: 75,
     image: heroImg,
     images: [heroImg, stationeryImg, physicalImg, cardGreenImg, digitalImg],
-    description: "Textured stock menu cards with optional foil headings and deckled edges.",
-    details: ["Min. order 50 pcs", "Hot-foil or letterpress", "Handmade paper option"],
+    description:
+      "Textured stock menu cards with optional foil headings and deckled edges.",
+    details: [
+      "Min. order 50 pcs",
+      "Hot-foil or letterpress",
+      "Handmade paper option",
+    ],
   },
   {
     id: "sta-itinerary",
@@ -935,8 +1049,13 @@ export const stationery: BaseProduct[] = [
     priceValue: 110,
     image: cardGreenImg,
     images: [cardGreenImg, stationeryImg, heroImg, physicalImg, digitalImg],
-    description: "A function-wise itinerary card guests can keep in their room or bag.",
-    details: ["Single or concertina fold", "Function-wise timeline", "Acrylic version available"],
+    description:
+      "A function-wise itinerary card guests can keep in their room or bag.",
+    details: [
+      "Single or concertina fold",
+      "Function-wise timeline",
+      "Acrylic version available",
+    ],
   },
   {
     id: "sta-keyjacket",
@@ -948,8 +1067,13 @@ export const stationery: BaseProduct[] = [
     priceValue: 60,
     image: digitalImg,
     images: [digitalImg, stationeryImg, heroImg, physicalImg, cardGreenImg],
-    description: "Hotel keycard jackets carrying the wedding monogram and guest name.",
-    details: ["Fits standard keycards", "Monogram + guest name", "Min. order 100 pcs"],
+    description:
+      "Hotel keycard jackets carrying the wedding monogram and guest name.",
+    details: [
+      "Fits standard keycards",
+      "Monogram + guest name",
+      "Min. order 100 pcs",
+    ],
   },
   {
     id: "sta-luggage-tag",
@@ -961,8 +1085,13 @@ export const stationery: BaseProduct[] = [
     priceValue: 70,
     image: physicalImg,
     images: [physicalImg, stationeryImg, heroImg, cardGreenImg, digitalImg],
-    description: "Ribboned luggage tags for arriving guests, in ivory board or leatherette.",
-    details: ["Ivory board or leatherette", "Ribbon or elastic loop", "Min. order 50 pcs"],
+    description:
+      "Ribboned luggage tags for arriving guests, in ivory board or leatherette.",
+    details: [
+      "Ivory board or leatherette",
+      "Ribbon or elastic loop",
+      "Min. order 50 pcs",
+    ],
   },
   {
     id: "sta-hamper-tag",
@@ -974,7 +1103,8 @@ export const stationery: BaseProduct[] = [
     priceValue: 35,
     image: digitalImg,
     images: [digitalImg, stationeryImg, heroImg, physicalImg, cardGreenImg],
-    description: "Gift and hamper tags finished with silk ribbon for return gifts.",
+    description:
+      "Gift and hamper tags finished with silk ribbon for return gifts.",
     details: ["Silk or satin ribbon", "Foil or embossed", "Min. order 100 pcs"],
   },
   {
@@ -989,7 +1119,11 @@ export const stationery: BaseProduct[] = [
     images: [stationeryImg, heroImg, physicalImg, cardGreenImg, digitalImg],
     description:
       "A printed scroll in a capped cylinder, tied with zari thread — for special guests.",
-    details: ["Brass or wooden caps", "Silk or paper scroll", "Zari thread tie"],
+    details: [
+      "Brass or wooden caps",
+      "Silk or paper scroll",
+      "Zari thread tie",
+    ],
   },
 ];
 
@@ -1031,7 +1165,11 @@ export const videoInvitations: VideoProduct[] = [
     videoUrl: vi1Video,
     description:
       "A short, cinematic reveal of the date — ivory textures with maroon and soft gold typography.",
-    details: ["Cinematic teaser", "Reels-ready 9:16 version", "48-hour turnaround"],
+    details: [
+      "Cinematic teaser",
+      "Reels-ready 9:16 version",
+      "48-hour turnaround",
+    ],
   },
 
   // VI_2
@@ -1071,7 +1209,11 @@ export const videoInvitations: VideoProduct[] = [
     videoUrl: vi3Video,
     description:
       "A vertical engagement film built for WhatsApp and Instagram, with ring motif animation.",
-    details: ["Vertical 9:16 master", "Ring motif animation", "Voice-over option"],
+    details: [
+      "Vertical 9:16 master",
+      "Ring motif animation",
+      "Voice-over option",
+    ],
   },
 
   // VI_4
@@ -1089,7 +1231,8 @@ export const videoInvitations: VideoProduct[] = [
     duration: "0:18",
     orientation: "portrait",
     videoUrl: vi4Video,
-    description: "A sunlit, marigold-toned teaser announcing the haldi, built for Instagram.",
+    description:
+      "A sunlit, marigold-toned teaser announcing the haldi, built for Instagram.",
     details: ["18 seconds", "Vertical 9:16 master", "48-hour turnaround"],
   },
 
@@ -1108,7 +1251,8 @@ export const videoInvitations: VideoProduct[] = [
     duration: "0:30",
     orientation: "portrait",
     videoUrl: vi5Video,
-    description: "Hand-drawn henna line art animates across a warm cream and gold backdrop.",
+    description:
+      "Hand-drawn henna line art animates across a warm cream and gold backdrop.",
     details: ["30 seconds", "Vertical 9:16 master", "2 revision rounds"],
   },
 
@@ -1127,7 +1271,8 @@ export const videoInvitations: VideoProduct[] = [
     duration: "0:32",
     orientation: "portrait",
     videoUrl: vi6Video,
-    description: "A festive gold-foil reveal announcing the sangeet, scored with live percussion.",
+    description:
+      "A festive gold-foil reveal announcing the sangeet, scored with live percussion.",
     details: ["32 seconds", "Vertical 9:16 master", "Original score"],
   },
 
@@ -1166,7 +1311,8 @@ export const videoInvitations: VideoProduct[] = [
     duration: "0:24",
     orientation: "portrait",
     videoUrl: vi8Video,
-    description: "Two rings interlock in gold linework over a soft beige gradient.",
+    description:
+      "Two rings interlock in gold linework over a soft beige gradient.",
     details: ["24 seconds", "Vertical 9:16 master", "Voice-over option"],
   },
 
@@ -1185,7 +1331,8 @@ export const videoInvitations: VideoProduct[] = [
     duration: "0:22",
     orientation: "portrait",
     videoUrl: vi9Video,
-    description: "A lotus motif blooms open around the date, in cream, taupe and muted gold.",
+    description:
+      "A lotus motif blooms open around the date, in cream, taupe and muted gold.",
     details: ["22 seconds", "Vertical 9:16 master", "48-hour turnaround"],
   },
 
@@ -1204,7 +1351,8 @@ export const videoInvitations: VideoProduct[] = [
     duration: "0:20",
     orientation: "portrait",
     videoUrl: vi10Video,
-    description: "A soft floral wreath frames the godh bharai details in ivory and gold.",
+    description:
+      "A soft floral wreath frames the godh bharai details in ivory and gold.",
     details: ["20 seconds", "Vertical 9:16 master", "2 revision rounds"],
   },
 
@@ -1322,8 +1470,13 @@ export const physicalCards: CardProduct[] = [
     colour: "Ivory",
     material: "300 gsm ivory board, laser-cut jaali cover",
     size: "5×7 in",
-    description: "An ivory jaali screen folds open to reveal the invitation in foiled script.",
-    details: ["Laser-cut jaali cover", "Foiled script", "Matching lined envelope"],
+    description:
+      "An ivory jaali screen folds open to reveal the invitation in foiled script.",
+    details: [
+      "Laser-cut jaali cover",
+      "Foiled script",
+      "Matching lined envelope",
+    ],
     specs: [
       { label: "Style", value: "Laser Cut" },
       { label: "Material", value: "300 gsm ivory board" },
@@ -1344,7 +1497,8 @@ export const physicalCards: CardProduct[] = [
     colour: "Ivory",
     material: "300 gsm handmade cotton paper, hot foil",
     size: "5×7 in",
-    description: "Handmade cotton paper with a hot-foiled arch and botanical line ornaments.",
+    description:
+      "Handmade cotton paper with a hot-foiled arch and botanical line ornaments.",
     details: ["300 gsm handmade paper", "Hot foil", "Deckled edges"],
     specs: [
       { label: "Style", value: "Foil Press" },
@@ -1366,7 +1520,8 @@ export const physicalCards: CardProduct[] = [
     colour: "Ivory",
     material: "Silk scroll, brass-capped cylinder",
     size: "12 in scroll",
-    description: "A silk scroll in a brass-capped cylinder, tied with zari thread.",
+    description:
+      "A silk scroll in a brass-capped cylinder, tied with zari thread.",
     details: ["Brass-capped cylinder", "Silk scroll print", "Zari thread tie"],
     specs: [
       { label: "Style", value: "Scroll" },
@@ -1388,8 +1543,13 @@ export const physicalCards: CardProduct[] = [
     colour: "Maroon",
     material: "350 gsm board, foil-pressed pillars, magnet close",
     size: "5.5×8 in",
-    description: "Twin gatefold doors with foiled pillars opening to the main card.",
-    details: ["Gatefold with magnet close", "Foiled pillars", "2 inserts included"],
+    description:
+      "Twin gatefold doors with foiled pillars opening to the main card.",
+    details: [
+      "Gatefold with magnet close",
+      "Foiled pillars",
+      "2 inserts included",
+    ],
     specs: [
       { label: "Style", value: "Gatefold" },
       { label: "Material", value: "350 gsm premium board" },
@@ -1410,7 +1570,8 @@ export const physicalCards: CardProduct[] = [
     colour: "Brown",
     material: "350 gsm board, single-colour foil",
     size: "5×7 in",
-    description: "Warm brown board with a single foiled arch and letterpress typography.",
+    description:
+      "Warm brown board with a single foiled arch and letterpress typography.",
     details: ["350 gsm board", "Single-colour foil", "Min. order 100 pcs"],
     specs: [
       { label: "Style", value: "Flat Card" },
@@ -1427,13 +1588,25 @@ export const physicalCards: CardProduct[] = [
     price: "₹390",
     priceValue: 390,
     image: generateDesignSvg("pc-royal-mughal"),
-    images: [generateDesignSvg("pc-royal-mughal"), card01, card02, card03, card04],
+    images: [
+      generateDesignSvg("pc-royal-mughal"),
+      card01,
+      card02,
+      card03,
+      card04,
+    ],
     style: "Hardbound",
     colour: "Ivory",
     material: "Hardbound book fold with embossed Mughal arch",
     size: "6×8.5 in",
-    description: "An ornate Mughal arch doorway with intricate jali debossing and gilded border.",
-    details: ["Hardbound padded cover", "Intricate jali debossing", "Butter paper divider", "Matching envelope"],
+    description:
+      "An ornate Mughal arch doorway with intricate jali debossing and gilded border.",
+    details: [
+      "Hardbound padded cover",
+      "Intricate jali debossing",
+      "Butter paper divider",
+      "Matching envelope",
+    ],
     specs: [
       { label: "Style", value: "Hardbound" },
       { label: "Material", value: "Padded matte board" },
@@ -1449,13 +1622,25 @@ export const physicalCards: CardProduct[] = [
     price: "₹480",
     priceValue: 480,
     image: generateDesignSvg("pc-gold-filigree"),
-    images: [generateDesignSvg("pc-gold-filigree"), card01, card02, card03, card04],
+    images: [
+      generateDesignSvg("pc-gold-filigree"),
+      card01,
+      card02,
+      card03,
+      card04,
+    ],
     style: "Box Card",
     colour: "Gold",
     material: "Rigid box with gold filigree metal brooch",
     size: "7×10 in box",
-    description: "A ceremonial box adorned with a metallic filigree crest and custom monogram.",
-    details: ["Cast metal crest brooch", "Plush velvet interior", "Satin ribbon pull", "3 metallic inserts"],
+    description:
+      "A ceremonial box adorned with a metallic filigree crest and custom monogram.",
+    details: [
+      "Cast metal crest brooch",
+      "Plush velvet interior",
+      "Satin ribbon pull",
+      "3 metallic inserts",
+    ],
     specs: [
       { label: "Style", value: "Box Card" },
       { label: "Material", value: "Handcrafted rigid board & velvet" },
@@ -1471,13 +1656,24 @@ export const physicalCards: CardProduct[] = [
     price: "₹295",
     priceValue: 295,
     image: generateDesignSvg("pc-lotus-bloom"),
-    images: [generateDesignSvg("pc-lotus-bloom"), card01, card02, card03, card04],
+    images: [
+      generateDesignSvg("pc-lotus-bloom"),
+      card01,
+      card02,
+      card03,
+      card04,
+    ],
     style: "Laser Cut",
     colour: "Ivory",
     material: "Shimmer board with multi-layered lotus cutouts",
     size: "5×7.5 in",
-    description: "Layered petals open outward in a blooming lotus motif revealing the wedding text.",
-    details: ["Precision laser filigree", "Dual-tone shimmer paper", "Wax seal with monogram"],
+    description:
+      "Layered petals open outward in a blooming lotus motif revealing the wedding text.",
+    details: [
+      "Precision laser filigree",
+      "Dual-tone shimmer paper",
+      "Wax seal with monogram",
+    ],
     specs: [
       { label: "Style", value: "Laser Cut" },
       { label: "Material", value: "320 gsm pearlised board" },
@@ -1493,13 +1689,24 @@ export const physicalCards: CardProduct[] = [
     price: "₹550",
     priceValue: 550,
     image: generateDesignSvg("pc-peacock-zardozi"),
-    images: [generateDesignSvg("pc-peacock-zardozi"), card01, card02, card03, card04],
+    images: [
+      generateDesignSvg("pc-peacock-zardozi"),
+      card01,
+      card02,
+      card03,
+      card04,
+    ],
     style: "Box Card",
     colour: "Maroon",
     material: "Raw silk fabric with hand-embroidered peacock zardozi",
     size: "6.5×9 in",
-    description: "Artisanal zardozi embroidery of peacock motifs executed on deep maroon silk.",
-    details: ["Genuine metallic thread zardozi", "Raw silk hardbound cover", "Gilt-edged inserts"],
+    description:
+      "Artisanal zardozi embroidery of peacock motifs executed on deep maroon silk.",
+    details: [
+      "Genuine metallic thread zardozi",
+      "Raw silk hardbound cover",
+      "Gilt-edged inserts",
+    ],
     specs: [
       { label: "Style", value: "Embroidered Box" },
       { label: "Material", value: "Raw silk on rigid structure" },
@@ -1515,13 +1722,24 @@ export const physicalCards: CardProduct[] = [
     price: "₹240",
     priceValue: 240,
     image: generateDesignSvg("pc-saffron-zari"),
-    images: [generateDesignSvg("pc-saffron-zari"), card01, card02, card03, card04],
+    images: [
+      generateDesignSvg("pc-saffron-zari"),
+      card01,
+      card02,
+      card03,
+      card04,
+    ],
     style: "Gatefold",
     colour: "Sand",
     material: "Textured saffron paper with woven zari border",
     size: "5.5×8 in",
-    description: "Warm saffron textured paper bordered with metallic zari weave and devanagari motifs.",
-    details: ["Zari brocade border trim", "Traditional shubh vivah heading", "2 ceremony inserts"],
+    description:
+      "Warm saffron textured paper bordered with metallic zari weave and devanagari motifs.",
+    details: [
+      "Zari brocade border trim",
+      "Traditional shubh vivah heading",
+      "2 ceremony inserts",
+    ],
     specs: [
       { label: "Style", value: "Gatefold" },
       { label: "Material", value: "300 gsm handmade saffron paper" },
@@ -1537,13 +1755,24 @@ export const physicalCards: CardProduct[] = [
     price: "₹195",
     priceValue: 195,
     image: generateDesignSvg("pc-botanical-deckle"),
-    images: [generateDesignSvg("pc-botanical-deckle"), card01, card02, card03, card04],
+    images: [
+      generateDesignSvg("pc-botanical-deckle"),
+      card01,
+      card02,
+      card03,
+      card04,
+    ],
     style: "Flat Card",
     colour: "Ivory",
     material: "100% cotton rag paper with deckled edges",
     size: "5×7 in",
-    description: "Fine-line botanical illustrations pressed into thick handmade cotton paper.",
-    details: ["Deckled edges on 4 sides", "Blind deboss & gold foil", "Translucent vellum overlay"],
+    description:
+      "Fine-line botanical illustrations pressed into thick handmade cotton paper.",
+    details: [
+      "Deckled edges on 4 sides",
+      "Blind deboss & gold foil",
+      "Translucent vellum overlay",
+    ],
     specs: [
       { label: "Style", value: "Flat Card" },
       { label: "Material", value: "350 gsm pure cotton rag" },
@@ -1559,13 +1788,24 @@ export const physicalCards: CardProduct[] = [
     price: "₹180",
     priceValue: 180,
     image: generateDesignSvg("pc-sandstone-minimal"),
-    images: [generateDesignSvg("pc-sandstone-minimal"), card01, card02, card03, card04],
+    images: [
+      generateDesignSvg("pc-sandstone-minimal"),
+      card01,
+      card02,
+      card03,
+      card04,
+    ],
     style: "Flat Card",
     colour: "Sand",
     material: "Warm sandstone textured board with die-cut arch top",
     size: "5×7.5 in",
-    description: "Sculptural die-cut arched invitation card inspired by Rajasthani jharokhas.",
-    details: ["Curved arch die-cut", "Minimalist serif typography", "Matching tone-on-tone envelope"],
+    description:
+      "Sculptural die-cut arched invitation card inspired by Rajasthani jharokhas.",
+    details: [
+      "Curved arch die-cut",
+      "Minimalist serif typography",
+      "Matching tone-on-tone envelope",
+    ],
     specs: [
       { label: "Style", value: "Die-Cut Arch" },
       { label: "Material", value: "350 gsm matte textured board" },
@@ -1581,13 +1821,24 @@ export const physicalCards: CardProduct[] = [
     price: "₹225",
     priceValue: 225,
     image: generateDesignSvg("pc-kalash-gold"),
-    images: [generateDesignSvg("pc-kalash-gold"), card01, card02, card03, card04],
+    images: [
+      generateDesignSvg("pc-kalash-gold"),
+      card01,
+      card02,
+      card03,
+      card04,
+    ],
     style: "Foil Press",
     colour: "Maroon",
     material: "Deep crimson card with gleaming kalash and coconut motif",
     size: "5.5×8 in",
-    description: "Auspicious kalash motifs rendered in reflective gold foil on rich crimson cardstock.",
-    details: ["Reflective mirror gold foil", "Auspicious Sanskrit shlokas", "Gold-foiled envelope flap"],
+    description:
+      "Auspicious kalash motifs rendered in reflective gold foil on rich crimson cardstock.",
+    details: [
+      "Reflective mirror gold foil",
+      "Auspicious Sanskrit shlokas",
+      "Gold-foiled envelope flap",
+    ],
     specs: [
       { label: "Style", value: "Foil Press" },
       { label: "Material", value: "350 gsm velvet touch board" },
@@ -1603,13 +1854,24 @@ export const physicalCards: CardProduct[] = [
     price: "₹310",
     priceValue: 310,
     image: generateDesignSvg("pc-temple-lattice"),
-    images: [generateDesignSvg("pc-temple-lattice"), card01, card02, card03, card04],
+    images: [
+      generateDesignSvg("pc-temple-lattice"),
+      card01,
+      card02,
+      card03,
+      card04,
+    ],
     style: "Gatefold",
     colour: "Ivory",
     material: "Intricate laser-cut temple pillar lattice on ivory board",
     size: "6×8 in",
-    description: "Temple pillar lattice gates swing open with a decorative gold bell charm.",
-    details: ["Twin temple lattice panels", "Miniature metal bell ornament", "3 multi-event inserts"],
+    description:
+      "Temple pillar lattice gates swing open with a decorative gold bell charm.",
+    details: [
+      "Twin temple lattice panels",
+      "Miniature metal bell ornament",
+      "3 multi-event inserts",
+    ],
     specs: [
       { label: "Style", value: "Gatefold" },
       { label: "Material", value: "320 gsm imported board" },
@@ -1625,13 +1887,24 @@ export const physicalCards: CardProduct[] = [
     price: "₹260",
     priceValue: 260,
     image: generateDesignSvg("pc-antique-rose"),
-    images: [generateDesignSvg("pc-antique-rose"), card01, card02, card03, card04],
+    images: [
+      generateDesignSvg("pc-antique-rose"),
+      card01,
+      card02,
+      card03,
+      card04,
+    ],
     style: "Foil Press",
     colour: "Sand",
     material: "Soft dusty rose textured paper with multi-level embossing",
     size: "5×7 in",
-    description: "Gentle rose garden garlands with multi-level sculpted emboss and rose-gold foiling.",
-    details: ["Multi-level sculptured emboss", "Rose-gold foil highlights", "Lined blush envelope"],
+    description:
+      "Gentle rose garden garlands with multi-level sculpted emboss and rose-gold foiling.",
+    details: [
+      "Multi-level sculptured emboss",
+      "Rose-gold foil highlights",
+      "Lined blush envelope",
+    ],
     specs: [
       { label: "Style", value: "Embossed" },
       { label: "Material", value: "300 gsm textured paper" },
@@ -1647,13 +1920,24 @@ export const physicalCards: CardProduct[] = [
     price: "₹580",
     priceValue: 580,
     image: generateDesignSvg("pc-espresso-velvet"),
-    images: [generateDesignSvg("pc-espresso-velvet"), card01, card02, card03, card04],
+    images: [
+      generateDesignSvg("pc-espresso-velvet"),
+      card01,
+      card02,
+      card03,
+      card04,
+    ],
     style: "Box Card",
     colour: "Brown",
     material: "Rich espresso velvet mini trunk with brass hasp closure",
     size: "7×9 in box",
-    description: "Luxury miniature trunk wrapped in deep espresso velvet with brass clasp and sweets tray.",
-    details: ["Brass hasp and hinge mechanism", "Removable mithaai tray", "Hardbound invitation book inside"],
+    description:
+      "Luxury miniature trunk wrapped in deep espresso velvet with brass clasp and sweets tray.",
+    details: [
+      "Brass hasp and hinge mechanism",
+      "Removable mithaai tray",
+      "Hardbound invitation book inside",
+    ],
     specs: [
       { label: "Style", value: "Trunk Box" },
       { label: "Material", value: "Wooden core & imported velvet" },
@@ -1669,13 +1953,24 @@ export const physicalCards: CardProduct[] = [
     price: "₹235",
     priceValue: 235,
     image: generateDesignSvg("pc-cream-cascade"),
-    images: [generateDesignSvg("pc-cream-cascade"), card01, card02, card03, card04],
+    images: [
+      generateDesignSvg("pc-cream-cascade"),
+      card01,
+      card02,
+      card03,
+      card04,
+    ],
     style: "Flat Card",
     colour: "Ivory",
     material: "Tiered cascade inserts in warm cream and champagne tones",
     size: "5×7.5 in",
-    description: "Staggered step-cut cards providing clean tabbed navigation through each wedding ceremony.",
-    details: ["4 stepped ceremony tabs", "Champagne foil headings", "Silk belly band wrap"],
+    description:
+      "Staggered step-cut cards providing clean tabbed navigation through each wedding ceremony.",
+    details: [
+      "4 stepped ceremony tabs",
+      "Champagne foil headings",
+      "Silk belly band wrap",
+    ],
     specs: [
       { label: "Style", value: "Stepped Cascade" },
       { label: "Material", value: "300 gsm premium Italian board" },
@@ -1691,13 +1986,24 @@ export const physicalCards: CardProduct[] = [
     price: "₹370",
     priceValue: 370,
     image: generateDesignSvg("pc-amber-court"),
-    images: [generateDesignSvg("pc-amber-court"), card01, card02, card03, card04],
+    images: [
+      generateDesignSvg("pc-amber-court"),
+      card01,
+      card02,
+      card03,
+      card04,
+    ],
     style: "Hardbound",
     colour: "Gold",
     material: "Amber metallic cloth bound invitation book",
     size: "6×8 in",
-    description: "An opulent cloth-bound book invitation evoking ancient royal court scrolls and registers.",
-    details: ["Metallic woven bookcloth", "Gilded corners", "Custom calligraphy name plate"],
+    description:
+      "An opulent cloth-bound book invitation evoking ancient royal court scrolls and registers.",
+    details: [
+      "Metallic woven bookcloth",
+      "Gilded corners",
+      "Custom calligraphy name plate",
+    ],
     specs: [
       { label: "Style", value: "Hardbound" },
       { label: "Material", value: "Bookcloth & greyboard" },
@@ -1713,13 +2019,24 @@ export const physicalCards: CardProduct[] = [
     price: "₹275",
     priceValue: 275,
     image: generateDesignSvg("pc-taupe-garland"),
-    images: [generateDesignSvg("pc-taupe-garland"), card01, card02, card03, card04],
+    images: [
+      generateDesignSvg("pc-taupe-garland"),
+      card01,
+      card02,
+      card03,
+      card04,
+    ],
     style: "Laser Cut",
     colour: "Brown",
     material: "Taupe cardstock with continuous marigold garland fretwork",
     size: "5.5×7.5 in",
-    description: "Continuous toran and garland fretwork laser cut along the border in earthy taupe.",
-    details: ["Toran garland laser fretwork", "Soft gold foil background", "Matching envelope liner"],
+    description:
+      "Continuous toran and garland fretwork laser cut along the border in earthy taupe.",
+    details: [
+      "Toran garland laser fretwork",
+      "Soft gold foil background",
+      "Matching envelope liner",
+    ],
     specs: [
       { label: "Style", value: "Laser Cut" },
       { label: "Material", value: "300 gsm taupe art board" },
@@ -1735,13 +2052,24 @@ export const physicalCards: CardProduct[] = [
     price: "₹215",
     priceValue: 215,
     image: generateDesignSvg("pc-marigold-foil"),
-    images: [generateDesignSvg("pc-marigold-foil"), card01, card02, card03, card04],
+    images: [
+      generateDesignSvg("pc-marigold-foil"),
+      card01,
+      card02,
+      card03,
+      card04,
+    ],
     style: "Foil Press",
     colour: "Gold",
     material: "Festive golden marigold floral illustrations with raised foil",
     size: "5×7 in",
-    description: "Cheerful marigolds celebrated in raised tactile gold foil on rich handmade paper.",
-    details: ["Raised tactile foil print", "Traditional genda phool artwork", "Deckled envelope flap"],
+    description:
+      "Cheerful marigolds celebrated in raised tactile gold foil on rich handmade paper.",
+    details: [
+      "Raised tactile foil print",
+      "Traditional genda phool artwork",
+      "Deckled envelope flap",
+    ],
     specs: [
       { label: "Style", value: "Foil Press" },
       { label: "Material", value: "300 gsm handmade paper" },
@@ -1757,13 +2085,24 @@ export const physicalCards: CardProduct[] = [
     price: "₹320",
     priceValue: 320,
     image: generateDesignSvg("pc-mughal-jaali"),
-    images: [generateDesignSvg("pc-mughal-jaali"), card01, card02, card03, card04],
+    images: [
+      generateDesignSvg("pc-mughal-jaali"),
+      card01,
+      card02,
+      card03,
+      card04,
+    ],
     style: "Laser Cut",
     colour: "Gold",
     material: "Metallic gold board with geometric Mughal jaali lattice",
     size: "6×8 in",
-    description: "Geometric octagonal jaali geometry precision cut into reflective matte-gold board.",
-    details: ["Octagonal Mughal jaali cut", "Matte metallic gold cardstock", "Ribbon closure"],
+    description:
+      "Geometric octagonal jaali geometry precision cut into reflective matte-gold board.",
+    details: [
+      "Octagonal Mughal jaali cut",
+      "Matte metallic gold cardstock",
+      "Ribbon closure",
+    ],
     specs: [
       { label: "Style", value: "Laser Cut" },
       { label: "Material", value: "350 gsm metallic board" },
@@ -1779,13 +2118,24 @@ export const physicalCards: CardProduct[] = [
     price: "₹495",
     priceValue: 495,
     image: generateDesignSvg("pc-dawn-court"),
-    images: [generateDesignSvg("pc-dawn-court"), card01, card02, card03, card04],
+    images: [
+      generateDesignSvg("pc-dawn-court"),
+      card01,
+      card02,
+      card03,
+      card04,
+    ],
     style: "Box Card",
     colour: "Ivory",
     material: "Pearl ivory hardbox with royal darbar arch painting",
     size: "7×9 in box",
-    description: "A stately invitation box featuring miniature court paintings and gold foil calligraphy.",
-    details: ["Fine art miniature painting insert", "Padded velvet tray", "3 ceremony folders"],
+    description:
+      "A stately invitation box featuring miniature court paintings and gold foil calligraphy.",
+    details: [
+      "Fine art miniature painting insert",
+      "Padded velvet tray",
+      "3 ceremony folders",
+    ],
     specs: [
       { label: "Style", value: "Box Card" },
       { label: "Material", value: "Padded rigid board" },
@@ -1801,13 +2151,24 @@ export const physicalCards: CardProduct[] = [
     price: "₹560",
     priceValue: 560,
     image: generateDesignSvg("pc-vintage-zardozi"),
-    images: [generateDesignSvg("pc-vintage-zardozi"), card01, card02, card03, card04],
+    images: [
+      generateDesignSvg("pc-vintage-zardozi"),
+      card01,
+      card02,
+      card03,
+      card04,
+    ],
     style: "Scroll",
     colour: "Maroon",
     material: "Crimson raw silk scroll in carved rosewood case",
     size: "14 in scroll",
-    description: "Royal farmaan style silk scroll with hand-stitched border housed in an engraved rosewood cylinder.",
-    details: ["Engraved natural rosewood cylinder", "Raw silk scroll with zari trim", "Tassel tie"],
+    description:
+      "Royal farmaan style silk scroll with hand-stitched border housed in an engraved rosewood cylinder.",
+    details: [
+      "Engraved natural rosewood cylinder",
+      "Raw silk scroll with zari trim",
+      "Tassel tie",
+    ],
     specs: [
       { label: "Style", value: "Scroll" },
       { label: "Material", value: "Pure silk & carved rosewood" },
@@ -1823,13 +2184,24 @@ export const physicalCards: CardProduct[] = [
     price: "₹190",
     priceValue: 190,
     image: generateDesignSvg("pc-whispering-vine"),
-    images: [generateDesignSvg("pc-whispering-vine"), card01, card02, card03, card04],
+    images: [
+      generateDesignSvg("pc-whispering-vine"),
+      card01,
+      card02,
+      card03,
+      card04,
+    ],
     style: "Flat Card",
     colour: "Ivory",
     material: "Botanical seed paper with delicate vine press",
     size: "5×7 in",
-    description: "Plantable handmade cotton paper embedded with wildflower seeds and debossed vine borders.",
-    details: ["Eco-friendly seed paper", "Blind letterpress debossing", "Plantable after celebration"],
+    description:
+      "Plantable handmade cotton paper embedded with wildflower seeds and debossed vine borders.",
+    details: [
+      "Eco-friendly seed paper",
+      "Blind letterpress debossing",
+      "Plantable after celebration",
+    ],
     specs: [
       { label: "Style", value: "Flat Card" },
       { label: "Material", value: "Seed-embedded cotton paper" },
@@ -1864,13 +2236,17 @@ export function isVideoProduct(product: BaseProduct): product is VideoProduct {
 /** Base "from" price used when generating extra designs for a digital subcategory. */
 function digitalBasePrice(subcategory: string): number {
   if (subcategory === "Wedding Invite") return 1799;
-  if (subcategory === "Engagement" || subcategory === "Roka Ceremony") return 1499;
+  if (subcategory === "Engagement" || subcategory === "Roka Ceremony")
+    return 1499;
   if (subcategory === "Wardrobe Planner") return 899;
   return 1299;
 }
 
 /** Full, unique design set for one Digital Invite subcategory (curated + generated). */
-export function digitalSubcategoryDesigns(group: string, subcategory: string): BaseProduct[] {
+export function digitalSubcategoryDesigns(
+  group: string,
+  subcategory: string,
+): BaseProduct[] {
   // Save the Date uses exclusively the actual client designs (STD1–STD10)
   if (subcategory === "Save the Date") {
     return digitalInvitations.filter(
@@ -1888,7 +2264,9 @@ export function digitalSubcategoryDesigns(group: string, subcategory: string): B
 }
 
 /** Full, unique design set for one Stationery subcategory (curated + generated). */
-export function stationerySubcategoryDesigns(subcategory: string): BaseProduct[] {
+export function stationerySubcategoryDesigns(
+  subcategory: string,
+): BaseProduct[] {
   return topUpSubcategory(stationery, {
     category: "stationery",
     subcategory,
