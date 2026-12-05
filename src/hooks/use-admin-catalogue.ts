@@ -13,6 +13,7 @@ type AdminCatalogues = {
   cards: CardProduct[];
   videos: VideoProduct[];
   all: BaseProduct[];
+  loaded: boolean;
 };
 
 const emptyCatalogues: AdminCatalogues = {
@@ -21,6 +22,7 @@ const emptyCatalogues: AdminCatalogues = {
   cards: [],
   videos: [],
   all: [],
+  loaded: false,
 };
 
 function categoryId(product: AdminProduct): Extract<CategoryId, "digital" | "stationery" | "cards" | "video"> {
@@ -33,8 +35,9 @@ function categoryId(product: AdminProduct): Extract<CategoryId, "digital" | "sta
 
 export function toBaseProduct(product: AdminProduct): BaseProduct {
   const cat = categoryId(product);
-  const images =
-    product.gallery?.length ? product.gallery : product.images?.length ? product.images : [product.image];
+  const images = Array.from(
+    new Set([product.image, ...(product.images ?? []), ...(product.gallery ?? [])].filter(Boolean)),
+  );
 
   return {
     id: product.id,
@@ -49,7 +52,7 @@ export function toBaseProduct(product: AdminProduct): BaseProduct {
     details: product.details?.length
       ? product.details
       : [product.description, "Personalisation available on request."],
-    features: product.details?.length ? product.details : undefined,
+    ...(product.details?.length ? { features: product.details } : {}),
     specs: product.specs?.length
       ? product.specs
       : [
@@ -73,6 +76,7 @@ function toCatalogues(products: AdminProduct[]): AdminCatalogues {
     cards: [],
     videos: [],
     all: [],
+    loaded: true,
   };
 
   for (const product of products) {

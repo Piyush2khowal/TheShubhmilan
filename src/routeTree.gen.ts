@@ -16,6 +16,7 @@ import { Route as PhysicalCardsRouteImport } from './routes/physical-cards'
 import { Route as StationeryRouteImport } from './routes/stationery'
 import { Route as DigitalInviteSlugRouteImport } from './routes/digital-invite.$slug'
 import { Route as StationerySlugRouteImport } from './routes/stationery.$slug'
+import { Route as ApiMediaIdRouteImport } from './routes/api.media.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,6 +53,11 @@ const StationerySlugRoute = StationerySlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => StationeryRoute,
 } as any)
+const ApiMediaIdRoute = ApiMediaIdRouteImport.update({
+  id: '/api/media/$id',
+  path: '/api/media/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -61,6 +67,7 @@ export interface FileRoutesByFullPath {
   '/stationery': typeof StationeryRouteWithChildren
   '/digital-invite/$slug': typeof DigitalInviteSlugRoute
   '/stationery/$slug': typeof StationerySlugRoute
+  '/api/media/$id': typeof ApiMediaIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -70,6 +77,7 @@ export interface FileRoutesByTo {
   '/stationery': typeof StationeryRouteWithChildren
   '/digital-invite/$slug': typeof DigitalInviteSlugRoute
   '/stationery/$slug': typeof StationerySlugRoute
+  '/api/media/$id': typeof ApiMediaIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -80,6 +88,7 @@ export interface FileRoutesById {
   '/stationery': typeof StationeryRouteWithChildren
   '/digital-invite/$slug': typeof DigitalInviteSlugRoute
   '/stationery/$slug': typeof StationerySlugRoute
+  '/api/media/$id': typeof ApiMediaIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -91,6 +100,7 @@ export interface FileRouteTypes {
     | '/stationery'
     | '/digital-invite/$slug'
     | '/stationery/$slug'
+    | '/api/media/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -100,6 +110,7 @@ export interface FileRouteTypes {
     | '/stationery'
     | '/digital-invite/$slug'
     | '/stationery/$slug'
+    | '/api/media/$id'
   id:
     | '__root__'
     | '/'
@@ -109,6 +120,7 @@ export interface FileRouteTypes {
     | '/stationery'
     | '/digital-invite/$slug'
     | '/stationery/$slug'
+    | '/api/media/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -117,6 +129,7 @@ export interface RootRouteChildren {
   DigitalInviteRoute: typeof DigitalInviteRouteWithChildren
   PhysicalCardsRoute: typeof PhysicalCardsRoute
   StationeryRoute: typeof StationeryRouteWithChildren
+  ApiMediaIdRoute: typeof ApiMediaIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -170,6 +183,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StationerySlugRouteImport
       parentRoute: typeof StationeryRoute
     }
+    '/api/media/$id': {
+      id: '/api/media/$id'
+      path: '/api/media/$id'
+      fullPath: '/api/media/$id'
+      preLoaderRoute: typeof ApiMediaIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -203,6 +223,7 @@ const rootRouteChildren: RootRouteChildren = {
   DigitalInviteRoute: DigitalInviteRouteWithChildren,
   PhysicalCardsRoute: PhysicalCardsRoute,
   StationeryRoute: StationeryRouteWithChildren,
+  ApiMediaIdRoute: ApiMediaIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

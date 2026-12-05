@@ -3,6 +3,7 @@ import mongoose, { Schema, type InferSchemaType } from "mongoose";
 import { connectToDatabase } from "./mongodb.server";
 import {
   fallbackImage,
+  isValidStoredMediaUrl,
   slugify,
   type AdminCategory,
   type AdminProduct,
@@ -16,6 +17,7 @@ const categorySchema = new Schema(
   {
     name: { type: String, required: true, trim: true },
     slug: { type: String, required: true, trim: true, index: true },
+    sourceKey: { type: String, trim: true, default: "", index: true },
     type: {
       type: String,
       enum: ["category", "subcategory"],
@@ -55,6 +57,7 @@ const productSchema = new Schema(
     name: { type: String, trim: true },
     title: { type: String, trim: true }, // backward-compatibility
     slug: { type: String, required: true, trim: true, index: true },
+    sourceKey: { type: String, trim: true, default: "", index: true },
     type: { type: String, trim: true, default: "digital", index: true },
     categoryId: {
       type: Schema.Types.Mixed,
@@ -102,6 +105,89 @@ type ProductDocument = InferSchemaType<typeof productSchema> & {
 export const ProductModel =
   (mongoose.models["Product"] as mongoose.Model<ProductDocument>) ||
   mongoose.model<ProductDocument>("Product", productSchema);
+
+/* ------------------------------------------------------------------ */
+/* 2B. CATALOGUE META (Sync tombstones & initialization flag)          */
+/* ------------------------------------------------------------------ */
+
+const catalogueMetaSchema = new Schema(
+  {
+    key: { type: String, required: true, unique: true, default: "singleton" },
+    initialized: { type: Boolean, default: false },
+    deletedProductKeys: { type: [String], default: [] },
+    deletedCategoryKeys: { type: [String], default: [] },
+  },
+  { timestamps: true },
+);
+
+type CatalogueMetaDocument = InferSchemaType<typeof catalogueMetaSchema> & {
+  _id: mongoose.Types.ObjectId;
+};
+
+export const CatalogueMetaModel =
+  (mongoose.models["CatalogueMeta"] as mongoose.Model<CatalogueMetaDocument>) ||
+  mongoose.model<CatalogueMetaDocument>("CatalogueMeta", catalogueMetaSchema);
+
+export async function getOrCreateCatalogueMeta() {
+  await connectToDatabase();
+  let meta = await CatalogueMetaModel.findOne({ key: "singleton" });
+  if (!meta) {
+    meta = await CatalogueMetaModel.create({
+      key: "singleton",
+      initialized: false,
+      deletedProductKeys: [],
+      deletedCategoryKeys: [],
+    });
+  }
+  return meta;
+}
+
+export async function isCatalogueManagedInDb(): Promise<boolean> {
+  await connectToDatabase();
+  const [meta, catCount, prodCount] = await Promise.all([
+    CatalogueMetaModel.findOne({ key: "singleton" }).select("initialized").lean(),
+    CategoryModel.countDocuments({}),
+    ProductModel.countDocuments({}),
+  ]);
+  return Boolean(meta?.initialized || catCount > 0 || prodCount > 0);
+}
+
+function keysForProductDoc(doc: {
+  sourceKey?: string | null;
+  slug?: string | null;
+  name?: string | null;
+  title?: string | null;
+}) {
+  const keys = new Set<string>();
+  if (doc.sourceKey) keys.add(doc.sourceKey.trim());
+  if (doc.slug) {
+    keys.add(doc.slug.trim().toLowerCase());
+    // Also add base slug without trailing -1 / -2 if applicable
+    keys.add(doc.slug.trim().toLowerCase().replace(/-\d+$/, ""));
+  }
+  const title = (doc.name || doc.title || "").trim().toLowerCase();
+  if (title) {
+    keys.add(title);
+    keys.add(slugify(title));
+  }
+  return Array.from(keys).filter(Boolean);
+}
+
+function keysForCategoryDoc(doc: {
+  sourceKey?: string | null;
+  slug?: string | null;
+  name?: string | null;
+}) {
+  const keys = new Set<string>();
+  if (doc.sourceKey) keys.add(doc.sourceKey.trim());
+  if (doc.slug) keys.add(doc.slug.trim().toLowerCase());
+  const name = (doc.name || "").trim().toLowerCase();
+  if (name) {
+    keys.add(name);
+    keys.add(slugify(name));
+  }
+  return Array.from(keys).filter(Boolean);
+}
 
 /* ------------------------------------------------------------------ */
 /* 3. SERIALIZERS                                                      */
@@ -154,11 +240,14 @@ export function serializeCategory(doc: any): AdminCategory {
 export function serializeProduct(doc: any): AdminProduct {
   const id = doc._id ? doc._id.toString() : String(doc.id || "");
   const name = doc.name || doc.title || "Untitled Design";
-  const gallery = Array.isArray(doc.gallery) && doc.gallery.length
-    ? doc.gallery
-    : Array.isArray(doc.images) && doc.images.length
-      ? doc.images
-      : [doc.image || fallbackImage];
+  const rawUrls = [
+    doc.image,
+    ...(Array.isArray(doc.images) ? doc.images : []),
+    ...(Array.isArray(doc.gallery) ? doc.gallery : []),
+  ].filter((u): u is string => typeof u === "string" && u.trim().length > 0);
+  const nonFallback = rawUrls.filter((u) => u !== fallbackImage);
+  const gallery = Array.from(new Set(nonFallback.length > 0 ? nonFallback : rawUrls)).slice(0, 5);
+  const primaryImage = gallery[0] || fallbackImage;
 
   const categoryIdStr = doc.categoryId
     ? typeof doc.categoryId === "object" && doc.categoryId._id
@@ -175,7 +264,7 @@ export function serializeProduct(doc: any): AdminProduct {
   const categoryName =
     doc.categoryId && typeof doc.categoryId === "object" && doc.categoryId.name
       ? doc.categoryId.name
-      : doc.category || "Digital Invitation";
+      : doc.category || "Uncategorized";
 
   const parentCategoryName =
     doc.categoryId &&
@@ -202,9 +291,9 @@ export function serializeProduct(doc: any): AdminProduct {
     collection: doc.collection || doc.collectionName || "",
     price: typeof doc.price === "number" ? doc.price : 0,
     description: doc.description || "",
-    image: doc.image || gallery[0] || fallbackImage,
-    images: gallery,
-    gallery,
+    image: primaryImage,
+    images: gallery.length ? gallery : [primaryImage],
+    gallery: gallery.length ? gallery : [primaryImage],
     details: Array.isArray(doc.details) ? doc.details : [],
     specs: Array.isArray(doc.specs)
       ? doc.specs.map((s: any) => ({
@@ -278,6 +367,14 @@ export async function getCategoryById(id: string) {
   return doc ? serializeCategory(doc) : null;
 }
 
+function toObjectIdOrNull(value: unknown): mongoose.Types.ObjectId | null {
+  if (!value) return null;
+  if (value instanceof mongoose.Types.ObjectId) return value;
+  const str = String(value).trim();
+  if (mongoose.Types.ObjectId.isValid(str)) return new mongoose.Types.ObjectId(str);
+  return null;
+}
+
 export async function createCategory(values: {
   name: string;
   slug?: string;
@@ -290,23 +387,36 @@ export async function createCategory(values: {
 }) {
   await connectToDatabase();
   const baseSlug = slugify(values.slug || values.name);
-  let finalSlug = baseSlug;
+  let finalSlug = baseSlug || `category-${Date.now()}`;
   let suffix = 1;
   while (await CategoryModel.exists({ slug: finalSlug, isDeleted: { $ne: true } })) {
     finalSlug = `${baseSlug}-${suffix++}`;
   }
 
+  const imageVal = (values.image || "").trim();
+  if (imageVal && !isValidStoredMediaUrl(imageVal)) {
+    throw new Error("Invalid category photo URL. Upload photos from your laptop instead of local paths.");
+  }
+
+  const parentObjId = toObjectIdOrNull(values.parentId);
+
   const category = await CategoryModel.create({
     name: values.name.trim(),
     slug: finalSlug,
-    type: values.type || "category",
-    parentId: values.parentId || null,
+    type: values.type || (parentObjId ? "subcategory" : "category"),
+    parentId: parentObjId,
     description: (values.description || "").trim(),
-    image: values.image || fallbackImage,
+    image: imageVal || fallbackImage,
     active: values.active ?? true,
     displayOrder: values.displayOrder ?? 0,
     isDeleted: false,
   });
+
+  await CatalogueMetaModel.updateOne(
+    { key: "singleton" },
+    { $set: { initialized: true } },
+    { upsert: true },
+  );
 
   const populated = await CategoryModel.findById(category._id).populate("parentId", "name slug").lean();
   return serializeCategory(populated);
@@ -329,7 +439,7 @@ export async function updateCategory(
   const update: Record<string, any> = {};
 
   if (values.name !== undefined) update["name"] = values.name.trim();
-  if (values.slug !== undefined) {
+  if (values.slug !== undefined && values.slug.trim()) {
     const desired = slugify(values.slug);
     const existing = await CategoryModel.findOne({
       _id: { $ne: id },
@@ -343,9 +453,15 @@ export async function updateCategory(
     }
   }
   if (values.type !== undefined) update["type"] = values.type;
-  if (values.parentId !== undefined) update["parentId"] = values.parentId || null;
+  if (values.parentId !== undefined) update["parentId"] = toObjectIdOrNull(values.parentId);
   if (values.description !== undefined) update["description"] = values.description.trim();
-  if (values.image !== undefined) update["image"] = values.image.trim() || fallbackImage;
+  if (values.image !== undefined) {
+    const imageVal = values.image.trim();
+    if (imageVal && !isValidStoredMediaUrl(imageVal)) {
+      throw new Error("Invalid category photo URL. Upload photos from your laptop instead of local paths.");
+    }
+    update["image"] = imageVal || fallbackImage;
+  }
   if (values.active !== undefined) update["active"] = values.active;
   if (values.displayOrder !== undefined) update["displayOrder"] = values.displayOrder;
 
@@ -362,17 +478,52 @@ export async function updateCategory(
 
 export async function deleteCategory(id: string, permanent = false) {
   await connectToDatabase();
+  const existing = await CategoryModel.findById(id).lean();
+  if (!existing) throw new Error("Category not found.");
+
+  // Find child subcategories if deleting a parent category
+  const children = await CategoryModel.find({
+    parentId: { $in: [existing._id, existing._id.toString()] },
+  }).lean();
+
+  const deletedKeys = new Set<string>(keysForCategoryDoc(existing));
+  for (const child of children) {
+    for (const k of keysForCategoryDoc(child)) deletedKeys.add(k);
+  }
+
+  if (deletedKeys.size > 0) {
+    await CatalogueMetaModel.updateOne(
+      { key: "singleton" },
+      {
+        $set: { initialized: true },
+        $addToSet: { deletedCategoryKeys: { $each: Array.from(deletedKeys) } },
+      },
+      { upsert: true },
+    );
+  }
+
+  const affectedIds = [existing._id, ...children.map((c) => c._id)];
+  const affectedIdStrings = affectedIds.map((x) => x.toString());
+
+  // Unassign products that belonged to deleted category/subcategories rather than losing them
+  await ProductModel.updateMany(
+    {
+      $or: [
+        { categoryId: { $in: [...affectedIds, ...affectedIdStrings] } },
+        { parentId: { $in: [...affectedIds, ...affectedIdStrings] } },
+      ],
+    },
+    { $set: { categoryId: null, parentId: null, category: "Uncategorized" } },
+  );
+
   if (permanent) {
-    const doc = await CategoryModel.findByIdAndDelete(id);
-    if (!doc) throw new Error("Category not found.");
+    await CategoryModel.deleteMany({ _id: { $in: affectedIds } });
     return { id, permanent: true };
   } else {
-    const doc = await CategoryModel.findByIdAndUpdate(
-      id,
-      { isDeleted: true, active: false },
-      { new: true },
+    await CategoryModel.updateMany(
+      { _id: { $in: affectedIds } },
+      { $set: { isDeleted: true, active: false } },
     );
-    if (!doc) throw new Error("Category not found.");
     return { id, permanent: false };
   }
 }
@@ -515,10 +666,18 @@ export async function getProductById(id: string) {
 
 function normalizeProductValues(values: any) {
   const name = (values.name || values.title || "").trim();
-  const images = Array.from(
-    new Set([values.image, ...(values.gallery || []), ...(values.images || [])].filter(Boolean)),
-  ).slice(0, 5);
+  const rawUrls = [values.image, ...(values.images || []), ...(values.gallery || [])]
+    .filter((u): u is string => typeof u === "string" && u.trim().length > 0)
+    .map((u) => u.trim());
 
+  for (const url of rawUrls) {
+    if (!isValidStoredMediaUrl(url)) {
+      throw new Error("Invalid photo URL. Please upload photos from your laptop instead of local paths.");
+    }
+  }
+
+  const nonFallback = rawUrls.filter((u) => u !== fallbackImage);
+  const images = Array.from(new Set(nonFallback.length > 0 ? nonFallback : rawUrls)).slice(0, 5);
   const primaryImage = images[0] || fallbackImage;
 
   return {
@@ -526,9 +685,9 @@ function normalizeProductValues(values: any) {
     title: name,
     slug: slugify(values.slug || name || "design"),
     type: values.type || "digital",
-    categoryId: values.categoryId || null,
-    parentId: values.parentId || values.categoryId || null,
-    category: values.category || values.categoryName || "Digital Invitation",
+    categoryId: toObjectIdOrNull(values.categoryId),
+    parentId: toObjectIdOrNull(values.parentId) || toObjectIdOrNull(values.categoryId),
+    category: values.category || values.categoryName || "Uncategorized",
     collection: (values.collection || "").trim(),
     collectionName: (values.collection || "").trim(),
     price: typeof values.price === "number" ? Math.max(0, values.price) : 0,
@@ -560,19 +719,50 @@ function normalizeProductValues(values: any) {
   };
 }
 
+async function resolveCategoryMeta(categoryId: mongoose.Types.ObjectId | null) {
+  if (!categoryId) return null;
+  const cat = await CategoryModel.findById(categoryId)
+    .populate("parentId", "name slug")
+    .lean();
+  if (!cat) return null;
+  const parentObjId =
+    cat.parentId && typeof cat.parentId === "object" && (cat.parentId as any)._id
+      ? (cat.parentId as any)._id
+      : toObjectIdOrNull(cat.parentId);
+  return {
+    categoryId: cat._id,
+    parentId: parentObjId || cat._id,
+    categoryName: cat.name,
+  };
+}
+
 export async function createProduct(values: any) {
   await connectToDatabase();
   const normalized = normalizeProductValues(values);
 
+  const catMeta = await resolveCategoryMeta(normalized.categoryId);
+  if (catMeta) {
+    normalized.categoryId = catMeta.categoryId;
+    normalized.parentId = catMeta.parentId;
+    normalized.category = catMeta.categoryName;
+  }
+
   // Generate unique slug
-  let finalSlug = normalized.slug;
+  const baseSlug = normalized.slug || `design-${Date.now()}`;
+  let finalSlug = baseSlug;
   let counter = 1;
   while (await ProductModel.exists({ slug: finalSlug, isDeleted: { $ne: true } })) {
-    finalSlug = `${normalized.slug}-${counter++}`;
+    finalSlug = `${baseSlug}-${counter++}`;
   }
   normalized.slug = finalSlug;
 
   const product = await ProductModel.create(normalized);
+  await CatalogueMetaModel.updateOne(
+    { key: "singleton" },
+    { $set: { initialized: true } },
+    { upsert: true },
+  );
+
   const populated = await ProductModel.findById(product._id)
     .populate({
       path: "categoryId",
@@ -587,7 +777,14 @@ export async function updateProduct(id: string, values: any) {
   await connectToDatabase();
   const normalized = normalizeProductValues(values);
 
-  if (values.slug) {
+  const catMeta = await resolveCategoryMeta(normalized.categoryId);
+  if (catMeta) {
+    normalized.categoryId = catMeta.categoryId;
+    normalized.parentId = catMeta.parentId;
+    normalized.category = catMeta.categoryName;
+  }
+
+  if (values.slug && values.slug.trim()) {
     const desired = slugify(values.slug);
     const existing = await ProductModel.findOne({
       _id: { $ne: id },
@@ -599,6 +796,10 @@ export async function updateProduct(id: string, values: any) {
     } else {
       normalized.slug = desired;
     }
+  } else {
+    // Preserve existing slug when user doesn't explicitly pass a new slug
+    const current = await ProductModel.findById(id).select("slug").lean();
+    if (current?.slug) normalized.slug = current.slug;
   }
 
   const product = await ProductModel.findByIdAndUpdate(id, normalized, {
@@ -617,17 +818,30 @@ export async function updateProduct(id: string, values: any) {
 
 export async function deleteProduct(id: string, permanent = false) {
   await connectToDatabase();
+  const existing = await ProductModel.findById(id).lean();
+  if (!existing) throw new Error("This product no longer exists.");
+
+  const keys = keysForProductDoc(existing);
+  if (keys.length > 0) {
+    await CatalogueMetaModel.updateOne(
+      { key: "singleton" },
+      {
+        $set: { initialized: true },
+        $addToSet: { deletedProductKeys: { $each: keys } },
+      },
+      { upsert: true },
+    );
+  }
+
   if (permanent) {
-    const product = await ProductModel.findByIdAndDelete(id);
-    if (!product) throw new Error("This product no longer exists.");
+    await ProductModel.findByIdAndDelete(id);
     return { id, permanent: true };
   } else {
-    const product = await ProductModel.findByIdAndUpdate(
+    await ProductModel.findByIdAndUpdate(
       id,
       { isDeleted: true, active: false, isActive: false },
       { new: true },
     );
-    if (!product) throw new Error("This product no longer exists.");
     return { id, permanent: false };
   }
 }
@@ -640,7 +854,59 @@ export async function toggleProductActive(id: string) {
   current.active = newState;
   current.isActive = newState;
   await current.save();
-  return serializeProduct(current);
+  const populated = await ProductModel.findById(current._id)
+    .populate({
+      path: "categoryId",
+      populate: { path: "parentId", select: "name slug" },
+    })
+    .lean();
+  return serializeProduct(populated);
+}
+
+/* ------------------------------------------------------------------ */
+/* 5B. DUPLICATE DETECTION & CLEANUP                                   */
+/* ------------------------------------------------------------------ */
+
+export async function findDuplicateProductIds() {
+  await connectToDatabase();
+  const docs = await ProductModel.find({ isDeleted: { $ne: true } })
+    .sort({ updatedAt: -1, createdAt: 1 })
+    .lean();
+
+  const seen = new Map<string, any>();
+  const duplicateIds: string[] = [];
+
+  for (const doc of docs) {
+    const titleKey = (doc.name || doc.title || "").trim().toLowerCase();
+    const catKey = doc.categoryId ? doc.categoryId.toString() : String(doc.category || "").toLowerCase();
+    const dedupKey = doc.sourceKey
+      ? `src:${doc.sourceKey}`
+      : `title:${titleKey}::cat:${catKey}`;
+
+    // Never auto-treat "(Copy)" duplicates created deliberately by Duplicate button as duplicates
+    if (titleKey.endsWith("(copy)")) continue;
+
+    if (seen.has(dedupKey)) {
+      duplicateIds.push(doc._id.toString());
+    } else {
+      seen.set(dedupKey, doc);
+    }
+  }
+
+  return duplicateIds;
+}
+
+export async function cleanDuplicateProducts() {
+  await connectToDatabase();
+  const duplicateIds = await findDuplicateProductIds();
+  if (duplicateIds.length === 0) {
+    return { removedCount: 0, message: "No duplicate products found." };
+  }
+  await ProductModel.deleteMany({ _id: { $in: duplicateIds } });
+  return {
+    removedCount: duplicateIds.length,
+    message: `Removed ${duplicateIds.length} duplicate product${duplicateIds.length === 1 ? "" : "s"}.`,
+  };
 }
 
 /* ------------------------------------------------------------------ */
@@ -655,6 +921,7 @@ export type PublicCatalogueTree = {
     description: string;
     image: string;
     displayOrder: number;
+    productCount: number;
     subcategories: {
       id: string;
       name: string;
@@ -691,20 +958,40 @@ export async function getCatalogueTree(): Promise<PublicCatalogueTree> {
     (cat) => inferredCategoryType(cat) === "subcategory" || Boolean(cat.parentId),
   );
 
-  const countMap = new Map<string, { count: number; coverImage?: string }>();
+  const validCategoryIds = new Set(allCategories.map((c) => c._id.toString()));
+  const subByNameOrSlug = new Map<string, string>();
+  for (const sub of subcategories) {
+    const idStr = sub._id.toString();
+    subByNameOrSlug.set(sub.slug.toLowerCase(), idStr);
+    subByNameOrSlug.set(sub.name.trim().toLowerCase(), idStr);
+  }
+
+  // Count each active product at most ONCE in its single canonical bucket.
+  const countMap = new Map<string, { count: number; coverImage: string }>();
   const bump = (key: string, image?: string) => {
     if (!key) return;
-    const current = countMap.get(key) || { count: 0 };
+    const current = countMap.get(key) || { count: 0, coverImage: "" };
     countMap.set(key, {
       count: current.count + 1,
-      coverImage: current.coverImage || image,
+      coverImage: current.coverImage || image || "",
     });
   };
 
   for (const p of products) {
-    if (p.categoryId) bump(p.categoryId.toString(), p.image);
-    if (p.parentId) bump(p.parentId.toString(), p.image);
-    if (p.category) bump(slugify(String(p.category)), p.image);
+    const catId = p.categoryId?.toString();
+    const parId = p.parentId?.toString();
+    let bucketId = "";
+
+    if (catId && validCategoryIds.has(catId)) {
+      bucketId = catId;
+    } else if (parId && validCategoryIds.has(parId)) {
+      bucketId = parId;
+    } else if (p.category) {
+      const catText = String(p.category).trim().toLowerCase();
+      bucketId = subByNameOrSlug.get(catText) || subByNameOrSlug.get(slugify(catText)) || "";
+    }
+
+    if (bucketId) bump(bucketId, p.image as string | undefined);
   }
 
   const result: PublicCatalogueTree = {
@@ -729,6 +1016,9 @@ export async function getCatalogueTree(): Promise<PublicCatalogueTree> {
           };
         });
 
+      const directCount = countMap.get(catId)?.count || 0;
+      const subCountSum = subs.reduce((acc, s) => acc + s.productCount, 0);
+
       return {
         id: catId,
         name: cat.name,
@@ -736,6 +1026,7 @@ export async function getCatalogueTree(): Promise<PublicCatalogueTree> {
         description: cat.description || "",
         image: cat.image || fallbackImage,
         displayOrder: cat.displayOrder,
+        productCount: directCount + subCountSum,
         subcategories: subs,
       };
     }),

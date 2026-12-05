@@ -53,19 +53,24 @@ function StationerySubcategoryPage() {
   const { slug } = Route.useParams();
   const [product, setProduct] = useState<BaseProduct | null>(null);
   const [dbProducts, setDbProducts] = useState<AdminProduct[] | null>(null);
+  const [dbFailed, setDbFailed] = useState(false);
 
   const { tree } = useCatalogueTree();
   const adminCatalogue = useAdminCatalogue();
 
   useEffect(() => {
     let mounted = true;
+    setDbProducts(null);
+    setDbFailed(false);
     void listPublicProducts({ data: { categorySlug: slug } })
       .then((items) => {
         if (mounted && Array.isArray(items)) {
           setDbProducts(items);
         }
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (mounted) setDbFailed(true);
+      });
 
     return () => {
       mounted = false;
@@ -96,16 +101,31 @@ function StationerySubcategoryPage() {
       group: "Stationery",
       subcategory: canonicalTitle,
       slug,
-      image: matchedTreeSub?.image,
+      ...(matchedTreeSub?.image ? { image: matchedTreeSub.image } : {}),
     }),
     [canonicalTitle, slug, matchedTreeSub?.image],
   );
 
   const designs: BaseProduct[] = useMemo(() => {
-    // 1. If direct DB query returned matching products for this category slug
-    if (dbProducts && dbProducts.length > 0) {
-      const dbBase = dbProducts.map(toBaseProduct);
-      return topUpSubcategory(dbBase, {
+    // 1. If MongoDB responded, return the exact MongoDB products (never pad/top-up with fake designs!)
+    if (dbProducts !== null) {
+      return dbProducts.map(toBaseProduct);
+    }
+
+    // 2. If admin catalogue already loaded from MongoDB, filter from it directly
+    if (adminCatalogue.loaded) {
+      return adminCatalogue.stationery.filter((p) => {
+        const sub = p.subcategory ?? "";
+        return (
+          slugify(sub) === slug ||
+          sub.toLowerCase() === canonicalTitle.toLowerCase()
+        );
+      });
+    }
+
+    // 3. Only fall back to curated/generated stationery when DB is offline
+    if (dbFailed) {
+      return topUpSubcategory(stationerySubcategoryDesigns(canonicalTitle), {
         category: "stationery",
         subcategory: canonicalTitle,
         basePrice: 220,
@@ -113,25 +133,8 @@ function StationerySubcategoryPage() {
       });
     }
 
-    // 2. If admin catalogue has matching stationery items for this subcategory
-    const matchingAdmin = adminCatalogue.stationery.filter(
-      (p) =>
-        slugify(p.subcategory) === slug ||
-        p.subcategory.toLowerCase() === canonicalTitle.toLowerCase(),
-    );
-
-    if (matchingAdmin.length > 0) {
-      return topUpSubcategory(matchingAdmin, {
-        category: "stationery",
-        subcategory: canonicalTitle,
-        basePrice: 220,
-        titleSuffix: "Design",
-      });
-    }
-
-    // 3. Fall back to curated stationery design topped up to full subcategory catalogue
-    return stationerySubcategoryDesigns(canonicalTitle);
-  }, [dbProducts, adminCatalogue.stationery, slug, canonicalTitle]);
+    return [];
+  }, [dbProducts, dbFailed, adminCatalogue.loaded, adminCatalogue.stationery, slug, canonicalTitle]);
 
   return (
     <div className="bg-ivory min-h-screen">

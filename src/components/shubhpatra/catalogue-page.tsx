@@ -3,7 +3,7 @@ import { Search, ArrowLeft } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { generateDesignSvg } from "@/lib/design-svg";
-import { TARGET_PER_SUBCATEGORY, type BaseProduct, type CardProduct } from "@/data/products";
+import { type BaseProduct, type CardProduct } from "@/data/products";
 import { ProductCard } from "./product-card";
 import { SectionHeading } from "./ornaments";
 
@@ -200,7 +200,7 @@ export function CategoryGridView({
                         <p className="text-taupe mt-1 text-[0.62rem] tracking-[0.25em] uppercase">
                           {typeof section.count === "number"
                             ? `${section.count} ${section.count === 1 ? "design" : "designs"}`
-                            : `${TARGET_PER_SUBCATEGORY} designs`}
+                            : "Explore collection"}
                         </p>
                         <span className="text-gold mt-2 inline-block text-[0.6rem] tracking-[0.3em] uppercase">
                           Explore →

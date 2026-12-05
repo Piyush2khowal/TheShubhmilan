@@ -1,13 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { SubcategoryCatalogue, type CatalogueSection } from "@/components/shubhpatra/catalogue-page";
 import { Contact, SiteFooter } from "@/components/shubhpatra/contact";
 import { ProductModal } from "@/components/shubhpatra/product-modal";
 import { SiteHeader } from "@/components/shubhpatra/site-header";
-import { toBaseProduct } from "@/hooks/use-admin-catalogue";
+import { toBaseProduct, useCatalogueTree } from "@/hooks/use-admin-catalogue";
 import { listPublicProducts, type AdminProduct } from "@/lib/product.server";
 import { digitalSubcategoryDesigns, type BaseProduct } from "@/data/products";
+import { slugify } from "@/lib/product.shared";
 
 export const Route = createFileRoute("/digital-invite/$slug")({
   head: ({ params }) => {
@@ -32,37 +33,65 @@ function DigitalInviteSubcategoryPage() {
   const { slug } = Route.useParams();
   const [product, setProduct] = useState<BaseProduct | null>(null);
   const [dbProducts, setDbProducts] = useState<AdminProduct[] | null>(null);
+  const [dbFailed, setDbFailed] = useState(false);
+
+  const { tree } = useCatalogueTree();
 
   useEffect(() => {
     let mounted = true;
+    setDbProducts(null);
+    setDbFailed(false);
     void listPublicProducts({ data: { categorySlug: slug } })
       .then((items) => {
         if (mounted && Array.isArray(items)) {
           setDbProducts(items);
         }
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (mounted) setDbFailed(true);
+      });
 
     return () => {
       mounted = false;
     };
   }, [slug]);
 
-  const formattedTitle = slug
-    .split("-")
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(" ");
+  const digitalRoot = useMemo(
+    () =>
+      tree?.categories.find(
+        (c) => c.slug === "digital-invite" || c.name.toLowerCase().includes("digital"),
+      ),
+    [tree],
+  );
+
+  const matchedTreeSub = useMemo(
+    () => digitalRoot?.subcategories.find((sc) => sc.slug === slug || slugify(sc.name) === slug),
+    [digitalRoot, slug],
+  );
+
+  const formattedTitle =
+    matchedTreeSub?.name ||
+    slug
+      .split("-")
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(" ");
 
   const section: CatalogueSection = {
-    group: "Wedding Invitation PDF",
+    group: digitalRoot?.name || "Digital Invitations",
     subcategory: formattedTitle,
     slug,
+    ...(matchedTreeSub?.image ? { image: matchedTreeSub.image } : {}),
   };
 
-  const designs: BaseProduct[] =
-    dbProducts && dbProducts.length > 0
-      ? dbProducts.map(toBaseProduct)
-      : digitalSubcategoryDesigns("Wedding Invitation PDF", formattedTitle);
+  const designs: BaseProduct[] = useMemo(() => {
+    if (dbProducts !== null) {
+      return dbProducts.map(toBaseProduct);
+    }
+    if (dbFailed) {
+      return digitalSubcategoryDesigns("Wedding Invitation PDF", formattedTitle);
+    }
+    return [];
+  }, [dbProducts, dbFailed, formattedTitle]);
 
   return (
     <div className="bg-ivory min-h-screen">

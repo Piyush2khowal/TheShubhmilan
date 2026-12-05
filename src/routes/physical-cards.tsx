@@ -34,7 +34,7 @@ function PhysicalCardsPage() {
   const [query, setQuery] = useState("");
   const adminProducts = useAdminCatalogue();
   const catalogueCards =
-    adminProducts.cards.length > 0 ? adminProducts.cards : physicalCards;
+    adminProducts.loaded ? adminProducts.cards : physicalCards;
 
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -69,7 +69,7 @@ function PhysicalCardsPage() {
                   The printed <span className="font-display italic">heirloom catalogue</span>
                 </>
               }
-              lead="Velvet boxes, laser-cut jaali, hot foil and handmade paper — explore our collection of 25 bespoke printed invitation cards."
+              lead={`Velvet boxes, laser-cut jaali, hot foil and handmade paper — explore our collection of ${catalogueCards.length} bespoke printed invitation cards.`}
             />
 
             <label className="border-gold/45 bg-card mx-auto mt-8 flex max-w-md items-center gap-3 border px-4 py-2.5">

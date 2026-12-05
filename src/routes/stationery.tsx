@@ -92,12 +92,15 @@ function StationeryPage() {
           lead="Signages, welcome notes, menus, envelopes and scrolls — pick a category to see every design."
           sections={sections}
           getDesigns={(section) => {
-            const matchingAdmin = adminCatalogue.stationery.filter(
-              (p) =>
-                slugify(p.subcategory) === (section.slug || slugify(section.subcategory)) ||
-                p.subcategory.toLowerCase() === section.subcategory.toLowerCase(),
-            );
-            if (matchingAdmin.length > 0) return matchingAdmin;
+            if (adminCatalogue.loaded) {
+              return adminCatalogue.stationery.filter((p) => {
+                const sub = p.subcategory ?? "";
+                return (
+                  slugify(sub) === (section.slug || slugify(section.subcategory)) ||
+                  sub.toLowerCase() === section.subcategory.toLowerCase()
+                );
+              });
+            }
             return stationerySubcategoryDesigns(section.subcategory);
           }}
           activeKey={sub}

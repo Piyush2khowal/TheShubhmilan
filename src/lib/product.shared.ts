@@ -47,20 +47,28 @@ export function matchStationerySubcategory(
   return false;
 }
 
+/** Accepts permanent HTTP(S) URLs and site-relative media/asset paths; rejects local computer file paths. */
+export function isValidStoredMediaUrl(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed) return true;
+  if (/^(blob:|file:|data:|[a-zA-Z]:[\\/]|\\\\)/i.test(trimmed)) return false;
+  return /^https?:\/\/.+/i.test(trimmed) || /^\/[^/]/.test(trimmed);
+}
+
 export type AdminCategory = {
   id: string;
   name: string;
   slug: string;
   type: "category" | "subcategory";
   parentId: string | null;
-  parentName?: string;
+  parentName?: string | undefined;
   description: string;
   image: string;
   active: boolean;
   displayOrder: number;
-  isDeleted?: boolean;
-  productCount?: number;
-  createdAt?: string;
+  isDeleted?: boolean | undefined;
+  productCount?: number | undefined;
+  createdAt?: string | undefined;
   updatedAt: string;
 };
 
@@ -71,9 +79,9 @@ export type AdminProduct = {
   slug: string;
   type: string;
   categoryId: string;
-  categoryName?: string;
-  parentId?: string | null;
-  parentCategoryName?: string;
+  categoryName?: string | undefined;
+  parentId?: string | null | undefined;
+  parentCategoryName?: string | undefined;
   category: string;
   collection: string;
   price: number;
@@ -91,7 +99,7 @@ export type AdminProduct = {
   displayOrder: number;
   videoUrl: string;
   duration: string;
-  isDeleted?: boolean;
-  createdAt?: string;
+  isDeleted?: boolean | undefined;
+  createdAt?: string | undefined;
   updatedAt: string;
 };

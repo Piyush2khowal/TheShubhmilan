@@ -91,12 +91,6 @@ import std10_2 from "@/assets/digital_invitations/save_the_date/STD10/STD10_1.pn
 import std10_3 from "@/assets/digital_invitations/save_the_date/STD10/STD10_2.png";
 import std10_4 from "@/assets/digital_invitations/save_the_date/STD10/STD10_3.jpg";
 
-// STD 11
-import std11_1 from "@/assets/digital_invitations/save_the_date/STD11/STD11.png";
-import std11_2 from "@/assets/digital_invitations/save_the_date/STD11/STD11_1.png";
-import std11_3 from "@/assets/digital_invitations/save_the_date/STD11/STD11_2.png";
-import std11_4 from "@/assets/digital_invitations/save_the_date/STD11/STD11_3.jpg";
-
 /* ------------------------------------------------------------------ */
 /* VIDEO INVITATIONS ASSETS                                           */
 /* VI_1 to VI_10 connected. VI_11 and VI_12 empty until files arrive. */
@@ -610,33 +604,6 @@ export const digitalInvitations: BaseProduct[] = [
     priceValue: 1299,
     image: std10_1,
     images: [std10_1, std10_2, std10_3, std10_4],
-    description:
-      "Intricate mandalas and geometric rangoli corners announcing the big day in timeless style.",
-    details: [
-      "1 designed page, print + share ready PDF",
-      "Custom names, date and hashtag",
-      "Matching WhatsApp status crop",
-      "2 revision rounds included",
-    ],
-    specs: [
-      { label: "Format", value: "PDF + JPG" },
-      { label: "Pages", value: "1" },
-      { label: "Turnaround", value: "2–3 working days" },
-    ],
-  },
-
-  // STD11
-  {
-    id: "dig-save-the-date-11",
-    category: "digital",
-    group: "Wedding Invitation PDF",
-    subcategory: "Save the Date",
-    collection: "Rangoli Dawn",
-    title: "Save The Date Invitation PDF — Design 10",
-    price: "From ₹1,299",
-    priceValue: 1299,
-    image: std10_1,
-    images: [std11_1, std11_2, std11_3, std11_4],
     description:
       "Intricate mandalas and geometric rangoli corners announcing the big day in timeless style.",
     details: [

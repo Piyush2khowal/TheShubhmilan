@@ -100,13 +100,15 @@ function DigitalInvitePage() {
           lead="From save-the-dates to path & pooja and kids' celebrations — pick a category to see every design."
           sections={sections}
           getDesigns={(section) => {
-            // Find in admin catalogue if available
-            const matchingAdmin = adminCatalogue.digital.filter(
-              (p) =>
-                slugify(p.subcategory) === (section.slug || slugify(section.subcategory)) ||
-                p.subcategory.toLowerCase() === section.subcategory.toLowerCase(),
-            );
-            if (matchingAdmin.length > 0) return matchingAdmin;
+            if (adminCatalogue.loaded) {
+              return adminCatalogue.digital.filter((p) => {
+                const sub = p.subcategory ?? "";
+                return (
+                  slugify(sub) === (section.slug || slugify(section.subcategory)) ||
+                  sub.toLowerCase() === section.subcategory.toLowerCase()
+                );
+              });
+            }
             return digitalSubcategoryDesigns(section.group ?? "", section.subcategory);
           }}
           activeKey={sub}

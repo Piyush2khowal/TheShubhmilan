@@ -1,7 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
+import { isValidStoredMediaUrl } from "./product.shared";
+
 export { fallbackImage, slugify, type AdminCategory, type AdminProduct } from "./product.shared";
+export {
+  getUploadStorageStatus,
+  uploadAdminImage,
+  uploadAdminImages,
+} from "./upload.server";
 
 /* ------------------------------------------------------------------ */
 /* AUTH & VALIDATORS                                                  */
@@ -12,7 +19,11 @@ const credentialsInput = z.object({
   password: z.string().min(1),
 });
 
-const imageUrl = z.string().trim().url("Enter a valid image URL.").or(z.literal(""));
+const imageUrl = z
+  .string()
+  .trim()
+  .refine(isValidStoredMediaUrl, "Invalid image URL. Please upload photos from your laptop.")
+  .or(z.literal(""));
 
 const specificationInput = z.object({
   label: z.string().trim().max(50),
@@ -40,7 +51,7 @@ const productInput = z.object({
   category: z.string().trim().max(100).default("Digital Invitation"),
   collection: z.string().trim().max(100).default(""),
   price: z.number().nonnegative("Price cannot be negative.").default(0),
-  description: z.string().trim().min(5, "Add a description.").max(1200),
+  description: z.string().trim().min(1, "Add a description.").max(2000),
   image: imageUrl.default(""),
   images: z.array(imageUrl).max(10).default([]),
   gallery: z.array(imageUrl).max(10).default([]),
@@ -87,14 +98,15 @@ export const logoutAdmin = createServerFn({ method: "POST" }).handler(async () =
 
 export const listPublicCatalogueTree = createServerFn({ method: "GET" }).handler(async () => {
   try {
-    const { getCatalogueTree } = await import("./catalogue-model.server");
+    const { getCatalogueTree, isCatalogueManagedInDb } = await import("./catalogue-model.server");
+    const managed = await isCatalogueManagedInDb();
     const tree = await getCatalogueTree();
-    if (tree.categories.length > 0) return tree;
+    if (managed || tree.categories.length > 0) return tree;
   } catch {
-    // If DB is offline or empty, use fallback below
+    // DB offline or uninitialized → fall through to static fallback below
   }
 
-  // Graceful fallback from static definitions
+  // Static fallback — only used when MongoDB is unavailable or uninitialized.
   const { digitalCatalogueGroups, stationerySubcategories } = await import("@/data/products");
   const { slugify } = await import("./product.shared");
 
@@ -107,6 +119,7 @@ export const listPublicCatalogueTree = createServerFn({ method: "GET" }).handler
         description: "Wedding invitation PDFs, path & pooja, kids celebrations and digital stationery.",
         image: "",
         displayOrder: 1,
+        productCount: 0,
         subcategories: digitalCatalogueGroups.flatMap((g) =>
           g.subcategories.map((sub, i) => ({
             id: `sub-${slugify(sub)}`,
@@ -115,7 +128,7 @@ export const listPublicCatalogueTree = createServerFn({ method: "GET" }).handler
             description: `${sub} designs`,
             image: "",
             displayOrder: i + 1,
-            productCount: sub === "Save the Date" ? 10 : 1,
+            productCount: 0,
           })),
         ),
       },
@@ -127,6 +140,7 @@ export const listPublicCatalogueTree = createServerFn({ method: "GET" }).handler
           "Signages, welcome notes, menus, itineraries, money envelopes, tags and wedding scrolls.",
         image: "",
         displayOrder: 2,
+        productCount: 0,
         subcategories: stationerySubcategories.map((sub, i) => ({
           id: `sub-${slugify(sub)}`,
           name: sub,
@@ -134,7 +148,7 @@ export const listPublicCatalogueTree = createServerFn({ method: "GET" }).handler
           description: `${sub} designs`,
           image: "",
           displayOrder: i + 1,
-          productCount: 1,
+          productCount: 0,
         })),
       },
     ],
@@ -153,14 +167,24 @@ export const listPublicProducts = createServerFn({ method: "GET" })
   )
   .handler(async ({ data }) => {
     try {
-      const { listActiveProducts } = await import("./catalogue-model.server");
-      const products = await listActiveProducts(data);
-      if (products.length > 0) return products;
+      const { isCatalogueManagedInDb, listActiveProducts } = await import("./catalogue-model.server");
+      const managed = await isCatalogueManagedInDb();
+      if (managed) {
+        return await listActiveProducts(
+          data
+            ? {
+                ...(data.categoryId ? { categoryId: data.categoryId } : {}),
+                ...(data.categorySlug ? { categorySlug: data.categorySlug } : {}),
+                ...(data.type ? { type: data.type } : {}),
+              }
+            : undefined,
+        );
+      }
     } catch {
-      // Catch DB offline, fallback to static products
+      // DB offline → fall through to static fallback below
     }
 
-    // Static fallback
+    // Static fallback — only used when MongoDB is unavailable or uninitialized.
     const { digitalInvitations, stationery, physicalCards, videoInvitations } = await import("@/data/products");
     const { slugify, fallbackImage } = await import("./product.shared");
 
@@ -394,5 +418,33 @@ export const seedAdminCatalogue = createServerFn({ method: "POST" })
     const { requireAdmin } = await import("./admin-auth.server");
     requireAdmin();
     const { seedCatalogueData } = await import("./catalogue-seed.server");
-    return seedCatalogueData({ force: data?.force });
+    return seedCatalogueData({ force: data?.force ?? false });
   });
+
+export const duplicateAdminProduct = createServerFn({ method: "POST" })
+  .validator(z.object({ id: z.string().min(1) }))
+  .handler(async ({ data }) => {
+    const { requireAdmin } = await import("./admin-auth.server");
+    requireAdmin();
+    const { getProductById, createProduct } = await import("./catalogue-model.server");
+    const original = await getProductById(data.id);
+    if (!original) throw new Error("Product not found.");
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { id: _id, createdAt: _ca, updatedAt: _ua, slug: _slug, ...rest } = original;
+    return createProduct({ ...rest, name: `${original.name} (Copy)` });
+  });
+
+export const getAdminDuplicateCount = createServerFn({ method: "GET" }).handler(async () => {
+  const { requireAdmin } = await import("./admin-auth.server");
+  requireAdmin();
+  const { findDuplicateProductIds } = await import("./catalogue-model.server");
+  const ids = await findDuplicateProductIds();
+  return { count: ids.length };
+});
+
+export const cleanAdminDuplicates = createServerFn({ method: "POST" }).handler(async () => {
+  const { requireAdmin } = await import("./admin-auth.server");
+  requireAdmin();
+  const { cleanDuplicateProducts } = await import("./catalogue-model.server");
+  return cleanDuplicateProducts();
+});

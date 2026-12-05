@@ -1,7 +1,8 @@
-import { X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 
 import { defaultCustomization, defaultDelivery, type BaseProduct } from "@/data/products";
+import { fallbackImage } from "@/lib/product.shared";
 import { whatsappLink } from "./enquiry";
 import { BotanicalOrnament } from "./ornaments";
 
@@ -17,16 +18,27 @@ export function ProductModal({
 }
 
 function ProductModalInner({ product, onClose }: { product: BaseProduct; onClose: () => void }) {
-  const images =
-    product.images && product.images.length > 0
-      ? product.images
-      : [product.image, ...(product.gallery ?? [])].filter(Boolean);
+  const images = useMemo(() => {
+    const raw = [product.image, ...(product.images ?? []), ...(product.gallery ?? [])].filter(
+      (src): src is string => typeof src === "string" && src.trim().length > 0,
+    );
+    const nonFallback = raw.filter((src) => src !== fallbackImage);
+    return Array.from(new Set(nonFallback.length > 0 ? nonFallback : raw));
+  }, [product]);
+
   const [active, setActive] = useState(0);
   const features = product.features ?? product.details;
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
+      if (images.length > 1) {
+        if (event.key === "ArrowRight") {
+          setActive((prev) => (prev + 1) % images.length);
+        } else if (event.key === "ArrowLeft") {
+          setActive((prev) => (prev - 1 + images.length) % images.length);
+        }
+      }
     };
     document.addEventListener("keydown", onKey);
     const previous = document.body.style.overflow;
@@ -35,18 +47,16 @@ function ProductModalInner({ product, onClose }: { product: BaseProduct; onClose
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = previous;
     };
-  }, [onClose]);
+  }, [onClose, images.length]);
 
   const gridColsClass =
-    images.length === 5
+    images.length >= 5
       ? "grid-cols-5"
       : images.length === 4
         ? "grid-cols-4"
         : images.length === 3
           ? "grid-cols-3"
-          : images.length === 2
-            ? "grid-cols-2"
-            : "grid-cols-5";
+          : "grid-cols-2";
 
   return (
     <div
@@ -74,14 +84,36 @@ function ProductModalInner({ product, onClose }: { product: BaseProduct; onClose
         <div className="grid gap-0 md:grid-cols-2">
           {/* Main image + thumbnail gallery */}
           <div className="bg-beige/40 p-4 sm:p-6">
-            <img
-              src={images[active] ?? product.image}
-              alt={product.title}
-              className="h-64 w-full object-cover sm:h-96"
-            />
+            <div className="relative group">
+              <img
+                src={images[active] ?? product.image}
+                alt={product.title}
+                className="h-64 w-full object-cover sm:h-96"
+              />
+              {images.length > 1 ? (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Previous photo"
+                    onClick={() => setActive((prev) => (prev - 1 + images.length) % images.length)}
+                    className="border-gold/50 bg-cream/85 text-brown hover:bg-brown hover:text-cream absolute top-1/2 left-2 -translate-y-1/2 grid h-8 w-8 place-items-center border opacity-85 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next photo"
+                    onClick={() => setActive((prev) => (prev + 1) % images.length)}
+                    className="border-gold/50 bg-cream/85 text-brown hover:bg-brown hover:text-cream absolute top-1/2 right-2 -translate-y-1/2 grid h-8 w-8 place-items-center border opacity-85 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </>
+              ) : null}
+            </div>
             {images.length > 1 ? (
               <div className={`mt-3.5 grid gap-2 sm:gap-2.5 ${gridColsClass}`}>
-                {images.map((image, index) => {
+                {images.slice(0, 5).map((image, index) => {
                   const isSelected = active === index;
                   return (
                     <button
